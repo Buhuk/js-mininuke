@@ -56,17 +56,49 @@ const geometries = [
     // new THREE.CylinderGeometry(0.8, 0.8, 2, 8)  // Cilindro
 ];
 
-geometries.forEach((geo, index) => {
-    for (let i = 0; i < 20; i++) { // Tres enemigos por tipo
-        // const enemy = new THREE.Mesh(geo, wireframeMaterial);
-        const enemy = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), lineSegmentsMaterial);
+// geometries.forEach((geo, index) => {
+//     for (let i = 0; i < 20; i++) { // Tres enemigos por tipo
+//         // const enemy = new THREE.Mesh(geo, wireframeMaterial);
+//         const enemy = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), lineSegmentsMaterial);
 
-        // Distribución a lo largo del pasillo en el eje Z
-        enemy.position.set((i * -1.8) + 10, 1, i * -1.0); // Espaciado y profundidad
-        scene.add(enemy);
-        enemies.push(enemy);
+//         // Distribución a lo largo del pasillo en el eje Z
+//         enemy.position.set((i * -1.8) + 10, 1, i * -1.0); // Espaciado y profundidad
+//         scene.add(enemy);
+//         enemies.push(enemy);
+//     }
+// });
+
+const columns = 10;
+const rows = 15;
+const spacingX = 2.8; // Distancia entre cubos en el eje X
+const spacingZ = 4.0; // Distancia entre cubos a lo largo del pasillo (Eje Z)
+
+// Cálculo para centrar la retícula en el escenario
+const offsetX = ((columns - 1) * spacingX) / 2;
+
+for (let col = 0; col < columns; col++) {
+    for (let row = 0; row < rows; row++) {
+        
+        // Instanciamos el cubo usando LineSegments para mantener la estética limpia
+        const wireframeCube = new THREE.LineSegments(geometries[0], lineMaterial);
+        
+        // Cálculo de posición en la cuadrícula
+        const posX = (col * spacingX) - offsetX;
+        const posY = 0.5; // Apoyados sobre el suelo del pasillo (mitad de su altura)
+        const posZ = -(row * spacingZ) - 80; // Comienzan 10 unidades por delante del jugador
+        
+        wireframeCube.position.set(posX, posY, posZ);
+        
+        // Añadir identificadores custom si se requiere lógica SOLID posterior
+        wireframeCube.userData = {
+            type: 'grid_element',
+            gridIndex: { col, row }
+        };
+
+        scene.add(wireframeCube);
+        enemies.push(wireframeCube);
     }
-});
+}
 
 // --- 4. JUGADOR (Nube de Píxeles / Sistema de Partículas) ---
 // Para emular una formación coordinada (boids/aves), controlamos los vectores manualmente
@@ -124,7 +156,7 @@ function animate() {
 
         // Reset de posición si rebasan al jugador (bucle simulado)
         if (enemy.position.z > -10) {
-            enemy.position.z = -120 - (index * 5);
+            enemy.position.z = -120 ;
         }
     });
 
